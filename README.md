@@ -20,7 +20,7 @@ Panel de administración de Casa Wiki (Next.js 15). Es un deploy independiente q
 
 ```bash
 source ~/.nvm/nvm.sh && nvm use 22
-cd ~/projects/casa-wiki-admin
+cd ~/projects/casa-wiki-tienda/casa-wiki-admin
 pnpm install
 cp .env.example .env.local
 pnpm dev   # http://localhost:3004
