@@ -61,6 +61,11 @@ export default async function PanelLayout({
             <Link href="/orders" className="hover:text-primary">
               Pedidos
             </Link>
+            {canAudit && (
+              <Link href="/estadisticas" className="hover:text-primary">
+                Estadísticas
+              </Link>
+            )}
             {canManageUsers && (
               <Link href="/users" className="hover:text-primary">
                 Usuarios

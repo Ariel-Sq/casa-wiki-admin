@@ -72,6 +72,18 @@ export interface AdminMe {
   isOwner: boolean;
 }
 
+export interface SalesStats {
+  days: number;
+  totals: { orders: number; revenue: number; average: number };
+  byStatus: { status: string; count: number }[];
+  daily: { day: string; orders: number; revenue: number }[];
+  topProducts: { title: string; units: number; revenue: number }[];
+}
+
+export async function getStats(days = 30): Promise<SalesStats> {
+  return adminFetch<SalesStats>(`/stats?days=${days}`);
+}
+
 export interface AdminProductRow {
   id: string;
   name: string;
