@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Color scheme for Legas furniture e-commerce theme */
+/* Casa Wiki panel palette (brand celeste + navy) */
 :root {
   --background: oklch(0.98 0.005 85); /* #f8f7f5 - warm off-white */
   --foreground: oklch(0.35 0.02 60); /* warm dark gray */
@@ -11,19 +11,19 @@
   --card-foreground: oklch(0.35 0.02 60);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.35 0.02 60);
-  --primary: #48663e; /* Casa Wiki olive */
+  --primary: #2f6fa8; /* Casa Wiki celeste (accessible on white) */
   --primary-foreground: #ffffff;
   --secondary: oklch(0.97 0.005 85);
   --secondary-foreground: oklch(0.25 0.02 60);
   --muted: oklch(0.95 0.005 85);
   --muted-foreground: oklch(0.48 0.02 60); /* AA contrast on bg & muted */
-  --accent: #d4e8d3;
-  --accent-foreground: #2f4529;
+  --accent: #d9ecf9;
+  --accent-foreground: #133c72;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.88 0.005 85);
   --input: oklch(0.92 0.005 85);
-  --ring: #48663e;
+  --ring: #2f6fa8;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -58,19 +58,19 @@
   --card-foreground: oklch(0.92 0.008 85);
   --popover: oklch(0.24 0.015 60); /* surface-container-high: +2 */
   --popover-foreground: oklch(0.92 0.008 85);
-  --primary: #7a9a6d; /* Casa Wiki olive (dark mode) */
+  --primary: #72b4e0; /* Casa Wiki celeste (dark mode) */
   --primary-foreground: oklch(0.22 0.03 70);
   --secondary: oklch(0.27 0.015 60);
   --secondary-foreground: oklch(0.92 0.008 85);
   --muted: oklch(0.25 0.012 60);
   --muted-foreground: oklch(0.72 0.015 80);
-  --accent: #2f4529;
-  --accent-foreground: oklch(0.93 0.02 85);
+  --accent: #123a5a;
+  --accent-foreground: #cfe8fa;
   --destructive: oklch(0.7 0.15 20); /* lightened error tone */
   --destructive-foreground: oklch(0.2 0.02 20);
   --border: oklch(0.31 0.015 60);
   --input: oklch(0.29 0.015 60);
-  --ring: #7a9a6d;
+  --ring: #72b4e0;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);

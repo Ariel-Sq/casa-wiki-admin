@@ -15,7 +15,6 @@ import { updateUserRole, type AdminUserRow } from '@/lib/admin-api';
 const ROLES = [
   { value: 'admin', label: 'Administrador (todo)' },
   { value: 'editor', label: 'Editor (catálogo)' },
-  { value: 'sales', label: 'Ventas (pedidos y reseñas)' },
   { value: 'customer', label: 'Cliente (le saca el acceso)' },
 ];
 
@@ -57,8 +56,9 @@ export function UsersTable({
         <tbody>
           {users.map((user) => {
             const isOwner =
-              ownerEmail &&
-              user.email.toLowerCase() === ownerEmail.toLowerCase();
+              user.role === 'owner' ||
+              (ownerEmail &&
+                user.email.toLowerCase() === ownerEmail.toLowerCase());
             const value = draft[user.id] ?? user.role;
             return (
               <tr key={user.id} className="border-t">

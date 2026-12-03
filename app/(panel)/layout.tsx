@@ -4,6 +4,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { LoginButton } from '@/components/admin/login-button';
 import { signOutAndLeave } from '@/lib/session-actions';
 import { SITE_URL } from '@/utils/environments';
+import { roleLabel } from '@/lib/roles';
 
 /**
  * Panel shell: every route inside (panel) requires a valid backend session.
@@ -26,8 +27,6 @@ export default async function PanelLayout({
   const role = me?.role;
   const canManageUsers = me?.isOwner ?? false;
   const canCatalogue = role === 'owner' || role === 'admin' || role === 'editor';
-  const canReviews =
-    role === 'owner' || role === 'admin' || role === 'editor' || role === 'sales';
   const canAudit = role === 'owner' || role === 'admin';
 
   if (!me) {
@@ -55,11 +54,6 @@ export default async function PanelLayout({
           </Link>
           <nav className="flex flex-wrap items-center gap-4 text-sm">
             {canCatalogue && (
-              <Link href="/portada" className="hover:text-primary">
-                Portada
-              </Link>
-            )}
-            {canCatalogue && (
               <Link href="/" className="hover:text-primary">
                 Productos
               </Link>
@@ -67,11 +61,6 @@ export default async function PanelLayout({
             <Link href="/orders" className="hover:text-primary">
               Pedidos
             </Link>
-            {canReviews && (
-              <Link href="/reviews" className="hover:text-primary">
-                Reseñas
-              </Link>
-            )}
             {canManageUsers && (
               <Link href="/users" className="hover:text-primary">
                 Usuarios
@@ -95,7 +84,7 @@ export default async function PanelLayout({
           <div className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
             <span className="hidden sm:inline">{me.email}</span>
             <span className="rounded-full bg-primary/15 px-2 py-0.5 font-semibold text-primary">
-              {me.isOwner ? 'dueño' : me.role}
+              {roleLabel(me.role)}
             </span>
             <ThemeToggle />
             <form action={signOutAndLeave}>

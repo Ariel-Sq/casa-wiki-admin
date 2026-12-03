@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminAuditPage() {
   const me = await getAdminMe();
-  if (!me.isOwner && me.role !== 'admin') notFound();
+  if (!me.isOwner && me.role !== 'owner' && me.role !== 'admin') notFound();
 
   const rows = await listAudit();
 

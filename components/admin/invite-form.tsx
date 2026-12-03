@@ -66,7 +66,6 @@ export function InviteForm() {
             <SelectContent>
               <SelectItem value="admin">Administrador</SelectItem>
               <SelectItem value="editor">Editor</SelectItem>
-              <SelectItem value="sales">Ventas</SelectItem>
               <SelectItem value="customer">Cliente (sin acceso)</SelectItem>
             </SelectContent>
           </Select>
