@@ -324,6 +324,7 @@ export interface AdminOrderRow {
   customerDni: string | null;
   deliveryMethod: string | null;
   deliveryAddress: string | null;
+  deliveryNumber: string | null;
   deliveryFloor: string | null;
   deliveryApartment: string | null;
   deliveryCity: string | null;

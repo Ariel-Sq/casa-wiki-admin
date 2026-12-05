@@ -78,7 +78,11 @@ function prettyPhone(raw: string): string {
 /** Human-readable shipping block for the order card. */
 function deliveryBlock(order: AdminOrderRow): string {
   const lines: string[] = [];
-  const street = [order.deliveryAddress, order.deliveryFloor && `Piso ${order.deliveryFloor}`, order.deliveryApartment && `Depto ${order.deliveryApartment}`]
+  const street = [
+    [order.deliveryAddress, order.deliveryNumber].filter(Boolean).join(' '),
+    order.deliveryFloor && `Piso ${order.deliveryFloor}`,
+    order.deliveryApartment && `Depto ${order.deliveryApartment}`,
+  ]
     .filter(Boolean)
     .join(', ');
   if (street) lines.push(street);
