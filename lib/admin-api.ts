@@ -318,10 +318,18 @@ export interface AdminOrderRow {
   id: string;
   status: string;
   totalAmount: string | number;
+  customerName: string | null;
   customerEmail: string | null;
   customerPhone: string | null;
+  customerDni: string | null;
   deliveryMethod: string | null;
   deliveryAddress: string | null;
+  deliveryFloor: string | null;
+  deliveryApartment: string | null;
+  deliveryCity: string | null;
+  deliveryState: string | null;
+  deliveryPostalCode: string | null;
+  deliveryNotes: string | null;
   depositAmount: string | number | null;
   balanceAmount: string | number | null;
   depositPaidAt: string | null;

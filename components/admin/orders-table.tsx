@@ -75,6 +75,21 @@ function prettyPhone(raw: string): string {
   return raw;
 }
 
+/** Human-readable shipping block for the order card. */
+function deliveryBlock(order: AdminOrderRow): string {
+  const lines: string[] = [];
+  const street = [order.deliveryAddress, order.deliveryFloor && `Piso ${order.deliveryFloor}`, order.deliveryApartment && `Depto ${order.deliveryApartment}`]
+    .filter(Boolean)
+    .join(', ');
+  if (street) lines.push(street);
+  const locality = [order.deliveryCity, order.deliveryState, order.deliveryPostalCode]
+    .filter(Boolean)
+    .join(' · ');
+  if (locality) lines.push(locality);
+  if (order.deliveryNotes) lines.push(`Referencias: ${order.deliveryNotes}`);
+  return lines.join('\n');
+}
+
 export function OrdersTable({ orders }: { orders: AdminOrderRow[] }) {
   const [pending, startTransition] = useTransition();
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -123,6 +138,10 @@ export function OrdersTable({ orders }: { orders: AdminOrderRow[] }) {
                   {new Date(order.createdAt).toLocaleString('es-AR')} ·{' '}
                   {order.customerEmail ?? 'sin email'}
                 </p>
+                <p className="text-sm text-muted-foreground">
+                  {order.customerName ?? 'Sin nombre'}
+                  {order.customerDni ? ` · DNI ${order.customerDni}` : ''}
+                </p>
                 <p className="text-sm">
                   {order.titles ?? '—'}{' '}
                   <span className="text-muted-foreground">
@@ -138,9 +157,9 @@ export function OrdersTable({ orders }: { orders: AdminOrderRow[] }) {
               </div>
             </div>
 
-            {order.deliveryMethod !== 'pickup' && order.deliveryAddress && (
+            {order.deliveryMethod !== 'pickup' && deliveryBlock(order) && (
               <p className="mt-2 whitespace-pre-line rounded-lg bg-muted/40 p-2 text-xs text-muted-foreground">
-                {order.deliveryAddress}
+                {deliveryBlock(order)}
               </p>
             )}
 
