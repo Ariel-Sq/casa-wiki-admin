@@ -520,7 +520,7 @@ export function ProductEditor({
                 <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs text-muted-foreground">
                     SKU {variation.sku} · con tarjeta:{' '}
-                    {money(Number(draft.price || 0) * 1.15)}
+                    {money(Number(draft.price || 0) * 1.25)}
                   </p>
                   {product.variations.length > 1 && (
                     <button
