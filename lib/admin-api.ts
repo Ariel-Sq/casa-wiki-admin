@@ -112,7 +112,6 @@ export interface AdminVariation {
   sku: string;
   name: string;
   price: string | number;
-  stock: number;
   is_active: boolean;
   sort_order: number;
   attributes: Record<string, string> | null;
@@ -242,7 +241,7 @@ export async function updateProduct(
 
 export async function updateVariation(
   id: string,
-  data: { name?: string; price?: number; stock?: number; is_active?: boolean }
+  data: { name?: string; price?: number; is_active?: boolean }
 ): Promise<void> {
   await adminFetch(`/variations/${id}`, {
     method: 'PATCH',
@@ -254,7 +253,7 @@ export async function updateVariation(
 
 export async function createVariation(
   productId: string,
-  data: { medida: string; price: number; stock?: number }
+  data: { medida: string; price: number }
 ): Promise<AdminVariation> {
   const created = await adminFetch<AdminVariation>(
     `/products/${productId}/variations`,
