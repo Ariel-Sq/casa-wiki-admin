@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { MessageCircle } from 'lucide-react';
+import { Copy, FileText, Mail, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Select,
@@ -51,19 +51,47 @@ const statusClass = (status: string) => {
  * mobiles need the 9 after the country code: 11 4455-6677 → 5491144556677.
  * Numbers already saved with country code are respected.
  */
-function whatsappLink(raw: string | null, shortId: string): string | null {
+function waNumber(raw: string | null): string | null {
   if (!raw) return null;
   const digits = raw.replace(/\D/g, '');
   if (digits.length < 8) return null;
 
-  const international = digits.startsWith('549')
+  return digits.startsWith('549')
     ? digits
     : digits.startsWith('54')
       ? `549${digits.slice(2)}`
       : `549${digits}`;
+}
 
+function whatsappLink(raw: string | null, shortId: string): string | null {
+  const number = waNumber(raw);
+  if (!number) return null;
   const text = `Hola! Te escribo por tu pedido #${shortId} de Casa Wiki.`;
-  return `https://wa.me/${international}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+}
+
+/** WhatsApp chat with the buyer, pre-filled with the receipt link. */
+function receiptWhatsAppLink(order: AdminOrderRow, shortId: string): string | null {
+  const number = waNumber(order.customerPhone);
+  if (!number || !order.receiptUrl) return null;
+  const text = `Hola! Te comparto el comprobante de tu pedido #${shortId} de Casa Wiki: ${order.receiptUrl}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+}
+
+/** Gmail compose with the receipt link (works without a local mail client). */
+function receiptMailLink(order: AdminOrderRow, shortId: string): string | null {
+  if (!order.customerEmail || !order.receiptUrl) return null;
+  const params = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: order.customerEmail,
+    su: `Comprobante de tu pedido #${shortId} — Casa Wiki`,
+    body:
+      `Hola!\n\nTe compartimos el comprobante de tu pedido #${shortId} de Casa Wiki:\n` +
+      `${order.receiptUrl}\n\n` +
+      `Ante cualquier duda podés responder este mail o escribirnos por WhatsApp.\n\n— Casa Wiki`,
+  });
+  return `https://mail.google.com/mail/?${params.toString()}`;
 }
 
 /** 11 4455-6677 style, for reading. */
@@ -119,6 +147,15 @@ export function OrdersTable({ orders }: { orders: AdminOrderRow[] }) {
         toast.error(error instanceof Error ? error.message : 'No se pudo marcar');
       }
     });
+  };
+
+  const copyReceiptLink = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success('Link del comprobante copiado');
+    } catch {
+      toast.error('No se pudo copiar el link');
+    }
   };
 
   return (
@@ -229,6 +266,57 @@ export function OrdersTable({ orders }: { orders: AdminOrderRow[] }) {
               ) : (
                 <span className="text-xs text-muted-foreground">sin teléfono</span>
               )}
+
+              {order.receiptUrl ? (
+                <>
+                  <a
+                    href={order.receiptUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    Comprobante
+                  </a>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-auto px-2.5 py-1.5 text-xs"
+                    onClick={() => copyReceiptLink(order.receiptUrl)}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    Copiar link
+                  </Button>
+                  {(() => {
+                    const href = receiptWhatsAppLink(order, shortId);
+                    return href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-green-600/30 bg-green-50 px-2.5 py-1.5 text-xs font-medium text-green-800 hover:bg-green-100"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        Enviar comprobante
+                      </a>
+                    ) : null;
+                  })()}
+                  {(() => {
+                    const href = receiptMailLink(order, shortId);
+                    return href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                        Enviar por mail
+                      </a>
+                    ) : null;
+                  })()}
+                </>
+              ) : null}
             </div>
           </div>
         );

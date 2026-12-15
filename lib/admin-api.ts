@@ -336,6 +336,8 @@ export interface AdminOrderRow {
   createdAt: string;
   items: number;
   titles: string | null;
+  /** Signed public link to the printable receipt (no login needed). */
+  receiptUrl: string;
 }
 
 export async function deleteProduct(id: string): Promise<void> {
