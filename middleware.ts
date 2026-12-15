@@ -69,5 +69,9 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  // Icons stay public so the panel tab (and the login screen) shows the
+  // favicon even before the password prompt.
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png).*)',
+  ],
 };
