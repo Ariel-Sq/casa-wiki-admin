@@ -175,7 +175,7 @@ export function OrdersTable({ orders }: { orders: AdminOrderRow[] }) {
                     {statusLabel(current)}
                   </span>
                   {order.source === 'manual' ? (
-                    <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">
+                    <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">
                       manual
                     </span>
                   ) : null}
