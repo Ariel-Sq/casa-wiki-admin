@@ -159,13 +159,32 @@ export interface AdminProductPage {
 
 export async function listAdminProducts(
   q?: string,
-  page = 1
+  page = 1,
+  pageSize?: number
 ): Promise<AdminProductPage> {
   const params = new URLSearchParams();
   if (q?.trim()) params.set('q', q.trim());
   if (page > 1) params.set('page', String(page));
+  if (pageSize) params.set('pageSize', String(pageSize));
   const qs = params.toString();
   return adminFetch<AdminProductPage>(`/products${qs ? `?${qs}` : ''}`);
+}
+
+/**
+ * Every product with its variations, used by the manual-order form picker.
+ * The panel pages 100 at a time; the catalogue is far smaller, but looping
+ * keeps the form correct if it ever grows.
+ */
+export async function listAllAdminProducts(): Promise<AdminProduct[]> {
+  const first = await listAdminProducts(undefined, 1, 100);
+  const products: AdminProduct[] = [];
+  for (let page = 1; page <= first.totalPages; page += 1) {
+    const chunk = page === 1 ? first : await listAdminProducts(undefined, page, 100);
+    for (const row of chunk.items) {
+      products.push(await getAdminProduct(row.id));
+    }
+  }
+  return products;
 }
 
 export async function getAdminProduct(id: string): Promise<AdminProduct> {
@@ -338,6 +357,8 @@ export interface AdminOrderRow {
   titles: string | null;
   /** Signed public link to the printable receipt (no login needed). */
   receiptUrl: string;
+  /** `store` for storefront checkouts, `manual` for panel-entered sales. */
+  source: string;
 }
 
 export async function deleteProduct(id: string): Promise<void> {
@@ -471,6 +492,56 @@ export async function deleteReview(id: string): Promise<void> {
   await adminFetch(`/reviews/${id}`, { method: 'DELETE' });
   revalidatePath('/reviews');
   await refreshStorefront('catalog');
+}
+
+/** One line of a manual order: catalogue variation or a free custom line. */
+export interface ManualOrderItemInput {
+  variationId?: string;
+  title?: string;
+  quantity: number;
+  unitPrice?: number;
+}
+
+export interface CreateManualOrderInput {
+  customerName: string;
+  customerEmail?: string;
+  customerPhone?: string;
+  customerDni?: string;
+  items: ManualOrderItemInput[];
+  deliveryMethod: 'delivery' | 'pickup';
+  deliveryAddress?: string;
+  deliveryNumber?: string;
+  deliveryFloor?: string;
+  deliveryApartment?: string;
+  deliveryCity?: string;
+  deliveryState?: string;
+  deliveryPostalCode?: string;
+  deliveryNotes?: string;
+  depositAmount?: number;
+  depositPaid: boolean;
+  sendEmail?: boolean;
+  internalNotes?: string;
+}
+
+export interface CreatedManualOrder {
+  id: string;
+  receiptUrl: string;
+  totalAmount: number;
+  depositAmount: number;
+  balanceAmount: number;
+  status: string;
+}
+
+/** Panel-entered sale (WhatsApp/phone). Totals and deposit are server-side. */
+export async function createManualOrder(
+  input: CreateManualOrderInput
+): Promise<CreatedManualOrder> {
+  const created = await adminFetch<CreatedManualOrder>('/orders', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  revalidatePath('/orders');
+  return created;
 }
 
 export async function listAdminUsers(): Promise<AdminUserRow[]> {

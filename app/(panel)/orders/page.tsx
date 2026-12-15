@@ -26,12 +26,20 @@ export default async function AdminOrdersPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Pedidos</h1>
-        <p className="text-sm text-muted-foreground">
-          {orders.length} pedido{orders.length === 1 ? '' : 's'}
-          {status ? ' con el filtro aplicado' : ''}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Pedidos</h1>
+          <p className="text-sm text-muted-foreground">
+            {orders.length} pedido{orders.length === 1 ? '' : 's'}
+            {status ? ' con el filtro aplicado' : ''}
+          </p>
+        </div>
+        <Link
+          href="/orders/new"
+          className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+        >
+          + Nuevo pedido
+        </Link>
       </div>
 
       <div className="flex flex-wrap gap-2">
