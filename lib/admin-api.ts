@@ -532,16 +532,33 @@ export interface CreatedManualOrder {
   status: string;
 }
 
-/** Panel-entered sale (WhatsApp/phone). Totals and deposit are server-side. */
+export type CreateManualOrderResult =
+  | { ok: true; order: CreatedManualOrder }
+  | { ok: false; error: string };
+
+/**
+ * Panel-entered sale (WhatsApp/phone). Totals and deposit are server-side.
+ * Validation errors are returned instead of thrown: production builds mask
+ * thrown server-action errors behind a generic message, and the panel needs
+ * to show what is actually wrong (e.g. an invalid email).
+ */
 export async function createManualOrder(
   input: CreateManualOrderInput
-): Promise<CreatedManualOrder> {
-  const created = await adminFetch<CreatedManualOrder>('/orders', {
-    method: 'POST',
-    body: JSON.stringify(input),
-  });
-  revalidatePath('/orders');
-  return created;
+): Promise<CreateManualOrderResult> {
+  try {
+    const order = await adminFetch<CreatedManualOrder>('/orders', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    revalidatePath('/orders');
+    return { ok: true, order };
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error ? error.message : 'No se pudo crear el pedido',
+    };
+  }
 }
 
 export async function listAdminUsers(): Promise<AdminUserRow[]> {

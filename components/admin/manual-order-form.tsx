@@ -29,6 +29,9 @@ interface Row {
 const money = (value: number) =>
   '$ ' + Math.round(value).toLocaleString('es-AR');
 
+/** Loose check: catches typos like a missing @ or domain before the API does. */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 let rowSeq = 0;
 const newRow = (kind: RowKind): Row => ({
   key: `row-${(rowSeq += 1)}`,
@@ -112,6 +115,11 @@ export function ManualOrderForm({ products }: { products: AdminProduct[] }) {
       return;
     }
 
+    if (email.trim() && !EMAIL_RE.test(email.trim())) {
+      toast.error('Revisá el email del cliente (ejemplo@dominio.com)');
+      return;
+    }
+
     const items: ManualOrderItemInput[] = [];
     for (const row of rows) {
       const quantity = rowQuantity(row);
@@ -163,7 +171,7 @@ export function ManualOrderForm({ products }: { products: AdminProduct[] }) {
 
     startTransition(async () => {
       try {
-        const created = await createManualOrder({
+        const result = await createManualOrder({
           customerName,
           customerEmail: email.trim() || undefined,
           customerPhone: phone.trim() || undefined,
@@ -189,7 +197,11 @@ export function ManualOrderForm({ products }: { products: AdminProduct[] }) {
           sendEmail,
           internalNotes: internalNotes.trim() || undefined,
         });
-        const ref = created.id.slice(0, 8).toUpperCase();
+        if (!result.ok) {
+          toast.error(result.error);
+          return;
+        }
+        const ref = result.order.id.slice(0, 8).toUpperCase();
         toast.success(`Pedido CW-${ref} creado`);
         router.push('/orders');
         router.refresh();
